@@ -51,17 +51,19 @@ const row = (label: string, value: string) =>
 const schema = z.object({
   // Honeypot: real users never fill this in (CSS-hidden field).
   company: z.string(),
-  name: z.string().trim().min(2, contact.errors.name),
+  // Only email and phone are required — name, treatment and message are
+  // optional free-form fields ("" is fine).
+  name: z.string().trim(),
   email: z.string().trim().pipe(z.email(contact.errors.email)),
   phone: z
     .string()
     .trim()
     .refine(
-      (v) => v === "" || /^[+\d][\d ()-]{5,20}$/.test(v),
+      (v) => /^[+\d][\d ()-]{5,20}$/.test(v),
       "Phone number looks off."
     ),
-  treatment: z.string().trim().min(2, contact.errors.treatment),
-  message: z.string().trim().min(10, contact.errors.message),
+  treatment: z.string().trim(),
+  message: z.string().trim(),
 });
 
 /**
@@ -126,20 +128,20 @@ export const onRequestPost = async ({
       from: sendFrom,
       to: [sendTo],
       replyTo: input.email,
-      subject: `New enquiry — ${input.name}`,
+      subject: `New enquiry — ${input.name || input.email}`,
       text: [
-        `Name: ${input.name}`,
+        `Name: ${input.name || "—"}`,
         `Email: ${input.email}`,
-        `Phone: ${input.phone ?? "—"}`,
+        `Phone: ${input.phone}`,
         `Treatment: ${treatmentLabel(input.treatment)}`,
         "",
-        input.message,
+        input.message || "—",
       ].join("\n"),
       html: `<div style="background:#faf9f7;padding:32px;">
         <div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e5d4c0;">
           <div style="padding:24px 32px;border-bottom:1px solid #e5d4c0;">
             <p style="margin:0;font:500 11px/1.4 Helvetica,Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#b8977e;">La Luce Estetica — new enquiry</p>
-            <p style="margin:8px 0 0;font:300 22px/1.3 Georgia,'Times New Roman',serif;color:#1c1917;">${esc(input.name)}</p>
+            <p style="margin:8px 0 0;font:300 22px/1.3 Georgia,'Times New Roman',serif;color:#1c1917;">${esc(input.name || "—")}</p>
           </div>
           <table style="width:100%;border-collapse:collapse;">
             ${row("Email", `<a href="mailto:${esc(input.email)}" style="color:#1c1917;">${esc(input.email)}</a>`)}

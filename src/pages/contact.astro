@@ -14,11 +14,8 @@ const phoneHref = `tel:${site.footer.phone.replace(/[^+\d]/g, "")}`;
 // prerendered hidden and the inline script below reveals them on
 // astro:page-load based on the query string. Copy stays in contact.json.
 const fieldErrors: Record<string, string> = {
-  name: contact.errors.name,
   email: contact.errors.email,
-  phone: contact.errors.general,
-  treatment: contact.errors.treatment,
-  message: contact.errors.message,
+  phone: contact.errors.phone,
 };
 
 const title = `${contact.eyebrow} — ${site.siteName}`;
@@ -157,21 +154,6 @@ const labelClass =
             </div>
           </div>
 
-          <!-- Error banner — prerendered hidden, revealed with ?err={field}.
-               Field messages travel via data-errors ("send" falls back to
-               data-default). -->
-          <div
-            id="err-banner"
-            hidden
-            role="alert"
-            data-errors={JSON.stringify(fieldErrors)}
-            data-default={contact.errorBody}
-            class="mb-8 border border-ink/15 bg-paper px-5 py-4 font-sans text-sm text-ink/70"
-          >
-            <span class="font-medium uppercase tracking-[0.2em]">{contact.errorTitle}:</span>{" "}
-            <span id="err-msg">{contact.errorBody}</span>
-          </div>
-
           <form id="enquiry-form" method="POST" action="/api/contact" novalidate>
             <!-- Honeypot — visually hidden, ignored by humans -->
             <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
@@ -189,7 +171,6 @@ const labelClass =
                     id="cf-name"
                     type="text"
                     name="name"
-                    required
                     autocomplete="name"
                     placeholder={contact.fields.name.placeholder}
                     class={fieldClass}
@@ -217,6 +198,7 @@ const labelClass =
                     id="cf-phone"
                     type="tel"
                     name="phone"
+                    required
                     autocomplete="tel"
                     placeholder={contact.fields.phone.placeholder}
                     class={fieldClass}
@@ -229,7 +211,6 @@ const labelClass =
                     <select
                       id="cf-treatment"
                       name="treatment"
-                      required
                       class:list={[fieldClass, "appearance-none pr-8"]}
                     >
                       <option value="-" class="text-ink/30">{contact.fields.treatment.placeholder}</option>
@@ -254,7 +235,6 @@ const labelClass =
                 <textarea
                   id="cf-message"
                   name="message"
-                  required
                   rows="5"
                   placeholder={contact.fields.message.placeholder}
                   class:list={[fieldClass, "min-h-28 resize-y"]}
@@ -274,6 +254,20 @@ const labelClass =
               </p>
             </div>
           </form>
+
+          <!-- Error banner — prerendered hidden, revealed with ?err={field}
+               (server bounce) or by the client-side gate. Field messages
+               travel via data-errors ("send" falls back to data-default). -->
+          <div
+            id="err-banner"
+            hidden
+            role="alert"
+            data-errors={JSON.stringify(fieldErrors)}
+            data-default={contact.errorBody}
+            class="mt-8 border border-ink/15 bg-paper px-5 py-4 font-sans text-sm text-ink/70"
+          >
+            <span id="err-msg">{contact.errorBody}</span>
+          </div>
       </div>
     </div>
   </section>
@@ -308,19 +302,114 @@ const labelClass =
 </style>
 
 <script>
-  // Reveals the prerendered success panel / error banner from the redirect
-  // query params (?sent=1, ?err={field}). Plain JS, guarded so the listener
-  // is registered once even though the body is swapped by the ClientRouter.
+  // Contact form UX (plain JS, registered once — the body is swapped by the
+  // ClientRouter, so elements are re-queried on every event):
+  // 1) Client-side gate: email + phone are the only required fields. The
+  //    capture-phase submit listener runs ahead of the ClientRouter's own
+  //    submit handler, so an invalid submission never navigates and the
+  //    typed values are never wiped.
+  // 2) Draft persistence: every submit saves the fields to sessionStorage.
+  //    If the server still bounces the submission (?err=… after the 303),
+  //    astro:page-load restores the draft into the fresh form.
+  // 3) Result reveal: ?sent=1 shows the success panel (and clears the
+  //    draft); ?err={field} shows the banner and flags the field.
   if (!(window as any).__contactResultInit) {
     (window as any).__contactResultInit = true;
+
+    // Mirrors the zod schema in functions/api/contact.ts.
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const PHONE_RE = /^[+\d][\d ()-]{5,20}$/;
+
+    const flag = (el: Element | null, invalid: boolean) => {
+      if (!el) return;
+      el.classList.toggle("border-red-400/70", invalid);
+      if (invalid) el.setAttribute("aria-invalid", "true");
+      else el.removeAttribute("aria-invalid");
+    };
+
+    const showBanner = (msg: string) => {
+      const banner = document.getElementById("err-banner");
+      if (!banner) return;
+      (document.getElementById("err-msg") as HTMLElement).textContent = msg;
+      banner.hidden = false;
+    };
+
+    const saveDraft = (form: HTMLFormElement) => {
+      try {
+        const data: Record<string, string> = {};
+        form
+          .querySelectorAll<HTMLInputElement>("input[name], textarea[name], select[name]")
+          .forEach((el) => {
+            if (el.name !== "company") data[el.name] = el.value;
+          });
+        sessionStorage.setItem("contactDraft", JSON.stringify(data));
+      } catch {
+        /* private mode etc. — best effort */
+      }
+    };
+
+    const restoreDraft = (form: HTMLFormElement) => {
+      try {
+        const raw = sessionStorage.getItem("contactDraft");
+        if (!raw) return;
+        const data = JSON.parse(raw) as Record<string, string>;
+        for (const [name, value] of Object.entries(data)) {
+          if (name === "company") continue;
+          const el = form.querySelector<HTMLInputElement>(`[name="${name}"]`);
+          if (el) el.value = value;
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+
+    document.addEventListener(
+      "submit",
+      (ev) => {
+        const form = ev.target as HTMLFormElement | null;
+        if (!form || form.id !== "enquiry-form") return;
+        saveDraft(form);
+
+        const emailEl = form.querySelector<HTMLInputElement>('[name="email"]');
+        const phoneEl = form.querySelector<HTMLInputElement>('[name="phone"]');
+        const emailOk = EMAIL_RE.test((emailEl?.value ?? "").trim());
+        const phoneOk = PHONE_RE.test((phoneEl?.value ?? "").trim());
+        flag(emailEl, !emailOk);
+        flag(phoneEl, !phoneOk);
+
+        if (emailOk && phoneOk) {
+          // Valid: let the ClientRouter POST it — just clear stale feedback.
+          const banner = document.getElementById("err-banner");
+          if (banner) banner.hidden = true;
+          return;
+        }
+
+        // Invalid: stop the submission before anything navigates. Capture
+        // phase + stopPropagation outruns the ClientRouter's submit handler.
+        ev.preventDefault();
+        ev.stopPropagation();
+        const banner = document.getElementById("err-banner");
+        let messages: Record<string, string> = {};
+        try {
+          messages = JSON.parse(banner?.dataset.errors ?? "{}");
+        } catch {}
+        showBanner(!emailOk ? messages.email : messages.phone);
+        (emailOk ? phoneEl : emailEl)?.focus({ preventScroll: true });
+      },
+      true,
+    );
+
     document.addEventListener("astro:page-load", () => {
       const params = new URLSearchParams(window.location.search);
       const panel = document.getElementById("sent-panel");
       const banner = document.getElementById("err-banner");
-      const form = document.getElementById("enquiry-form");
+      const form = document.getElementById("enquiry-form") as HTMLFormElement | null;
       if (!panel || !banner || !form) return;
 
       if (params.get("sent") === "1") {
+        try {
+          sessionStorage.removeItem("contactDraft");
+        } catch {}
         panel.hidden = false;
         form.hidden = true;
         return;
@@ -332,11 +421,9 @@ const labelClass =
         const messages = JSON.parse(banner.dataset.errors ?? "{}") as Record<string, string>;
         (document.getElementById("err-msg") as HTMLElement).textContent =
           messages[err] ?? banner.dataset.default ?? "";
-        const field = form.querySelector<HTMLElement>(`[name="${err}"]`);
-        if (field) {
-          field.classList.add("border-red-400/70");
-          field.setAttribute("aria-invalid", "true");
-        }
+        flag(form.querySelector(`[name="${err}"]`), true);
+        // The redirect served a fresh form — bring the user's input back.
+        restoreDraft(form);
       }
     });
   }

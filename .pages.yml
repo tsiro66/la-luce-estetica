@@ -523,22 +523,15 @@ content:
           - name: again
             label: Send another link label
             type: string
-      - name: errorTitle
-        label: Error heading
-        type: string
       - name: errorBody
         label: Error body
         type: text
       - name: errors
         type: object
         fields:
-          - name: name
-            type: string
           - name: email
             type: string
-          - name: message
-            type: string
-          - name: treatment
+          - name: phone
             type: string
           - name: general
             type: string
