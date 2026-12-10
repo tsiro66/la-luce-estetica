@@ -25,9 +25,12 @@
     {
       "slug": "antiaging",
       "name": "Αντιγήρανση & Σύσφιξη",
-      "intro": "Στοχευμένη φροντίδα ματιών και σύσφιξη για ξεκούραστο, νεανικό βλέμμα.",
+      "intro": "Σύσφιξη και αντιγήρανση με LPG, ραδιοσυχνότητες (RF), Dermapen Microneedling και στοχευμένη φροντίδα ματιών — για σφριγηλή, νεανική επιδέρμιδα.",
       "treatments": [
-        "stress-positive-eye-lift"
+        "stress-positive-eye-lift",
+        "lpg-endermolift",
+        "rf-face",
+        "dermapen"
       ],
       "video": ""
     },
@@ -78,7 +81,6 @@
       "intro": "Στοχευμένη δράση στο επίμονο τοπικό πάχος και τις κατακρατήσεις — από την υπερηχητική λιπογλυπτική έως τη λεμφική παροχέτευση.",
       "treatments": [
         "body-scrub",
-        "cavitation",
         "hiems",
         "lpg-endermologie-body",
         "mini-vacuum",

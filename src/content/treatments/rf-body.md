@@ -1,10 +1,11 @@
 ---
-title: "RF Body"
-pageTitle: "RF Body — Εντατική Σύσφιξη Σώματος στο Χαλάνδρι"
+title: "Body RF (Radiofrequency)"
+pageTitle: "Body RF (Radiofrequency) — Εντατική Σύσφιξη Σώματος στο Χαλάνδρι"
 subtitle: "Καταπολεμήστε τη δερματική χαλάρωση σε κοιλιά, μηρούς και μπράτσα."
 category: "Σώμα"
 duration: "30 λεπτά"
 order: 9
+bestseller: true
 image: "room-body.jpg"
 problems:
   - "Χαλαρωμένο δέρμα — μετά από εγκυμοσύνη ή απώλεια βάρους."

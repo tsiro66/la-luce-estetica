@@ -379,38 +379,20 @@ content:
             label: Treatment IDs
             type: string
             list: true
-            description: "Filenames from src/content/treatments without the .md extension (e.g. cavitation). A treatment may appear in multiple subcategories."
+            description: "Filenames from src/content/treatments without the .md extension (e.g. rf-body). A treatment may appear in multiple subcategories."
           - name: video
             label: Promo video URL
             type: string
             required: false
             description: "Optional mp4 under /videos/services/ (e.g. /videos/services/face-cleansing-detox.mp4). Shown under the subcategory header; portrait videos render contained, not cropped. Leave empty for no video."
 
-  # ---------- Laser / waxing / brows lists (laser & waxing treatment pages) ----------
+  # ---------- Waxing / brows lists (waxing treatment page) ----------
   - name: services-menu
-    label: Laser & Waxing Lists
+    label: Waxing & Brows Lists
     type: file
     path: src/data/services-menu.json
     format: json
     fields:
-      - name: laser
-        label: Laser areas
-        type: object
-        list: true
-        fields:
-          - name: name
-            label: Area
-            type: string
-          - name: audience
-            label: Audience
-            type: string
-            description: 'e.g. "Γυναίκες & Άνδρες". Leave empty for women-only areas.'
-          - name: duration
-            type: string
-            description: "e.g. 15 λεπτά"
-          - name: note
-            label: Description
-            type: text
       - name: wax
         label: Waxing areas
         type: object

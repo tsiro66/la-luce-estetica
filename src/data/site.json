@@ -14,7 +14,7 @@
   },
   "seo": {
     "defaultTitle": "La Luce Estetica & Skin Clinic — Κέντρο Αισθητικής στο Χαλάνδρι",
-    "defaultDescription": "Κέντρο αισθητικής & περιποίησης δέρματος στο Χαλάνδρι. Laser Alexandrite, θεραπείες προσώπου, μασάζ και θεραπείες σώματος. Κλείστε ραντεβού online μέσω Treatwell."
+    "defaultDescription": "Κέντρο αισθητικής & περιποίησης δέρματος στο Χαλάνδρι. Laser Alexandrite, θεραπείες προσώπου, θεραπείες σώματος και μασάζ. Κλείστε ραντεβού online μέσω Treatwell."
   },
   "nav": [
     {
@@ -51,10 +51,10 @@
     "mapLabel": "Οδηγίες πρόσβασης",
     "map": {
       "embedUrl": "https://maps.google.com/maps?q=La%20Luce%20Estetica%20%26%20Skin%20Clinic%20%CE%A7%CE%B1%CE%BB%CE%AC%CE%BD%CE%B4%CF%81%CE%AF&output=embed&hl=el",
-      "title": "Χάρτης — La Luce Estetica, Πλατάνου 20, Χαλάνδρι"
+      "title": "Χάρτης — La Luce Estetica, Πλάτωνος 20, Χαλάνδρι"
     },
     "address": {
-      "street": "Πλατάνου 20",
+      "street": "Πλάτωνος 20",
       "city": "Χαλάνδρι 152 34"
     },
     "email": "laluceestetica@gmail.com",

@@ -206,22 +206,6 @@ export const prerender = true;
         }
 
         {
-          treatment.id === "laser-alexandrite" && (
-            <section class="mt-14" data-reveal>
-              <h2 class="eyebrow">Περιοχές Laser — ανά συνεδρία</h2>
-              <ul class="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2">
-                {servicesMenu.laser.map((area) => (
-                  <li class="flex items-baseline justify-between gap-4 border-t border-ink/10 pt-3">
-                    <span class="font-sans text-sm text-ink">{area.name}</span>
-                    <span class="font-sans text-xs tabular-nums text-ink/50">{area.duration}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-
-        {
           treatment.id === "waxing" && (
             <section class="mt-14" data-reveal>
               <h2 class="eyebrow">Περιοχές με Κερί</h2>

@@ -56,7 +56,6 @@ The CMS field configuration lives in [.pages.yml](./.pages.yml). Keep it in sync
 - Hero: set `hero.video` in `home.json` to an mp4/webm URL to replace the photo with an autoplaying muted loop (client video pending).
 - Treatments: `order` controls position within its category, `bestseller: true` items appear in the homepage Best Sellers section.
 - Treatment pages live at `/services/{slug}` (one static page per treatment, 34 total).
-- The laser, wax and brow region menus live in `src/data/services-menu.json` (not CMS-editable).
-- The 360° virtual tour scenes live in `src/assets/tour/` and are wired in `src/pages/studio.astro`; add a scene by dropping an equirectangular JPEG there and adding it to `tourScenes`.
+- The wax and brow region menus live in `src/data/services-menu.json` (not CMS-editable).
 - Prices are intentionally omitted — booking goes through Treatwell.
 - The site is in Greek (`lang="el"`); fonts (Playfair Display, Commissioner) fully support Greek.
