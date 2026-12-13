@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+# redeploy: re-snapshot Pages bindings after EMAIL_TO/EMAIL_FROM dashboard cleanup
 
 Sitemap: https://la-luce-estetica.pages.dev/sitemap-index.xml
