@@ -67,7 +67,7 @@ const pagesFunctionsDev = () => ({
 
 // @ts-check
 export default defineConfig({
-  site: 'https://la-luce-estetica.pages.dev',
+  site: 'https://la-luce-estetica.gr',
   integrations: [sitemap()],
   output: 'static',
   vite: {
